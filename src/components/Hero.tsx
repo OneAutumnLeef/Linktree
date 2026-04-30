@@ -30,18 +30,6 @@ export function Hero({ src, alt, locationTag }: HeroProps) {
       >
         {locationTag}
       </div>
-
-      <div
-        aria-label="Menu"
-        className="absolute right-6 top-6 flex h-7 w-7 items-center justify-center rounded-full"
-        style={{ border: '1px solid rgba(255,255,255,0.20)' }}
-      >
-        <span className="flex gap-[3px]">
-          <span className="block h-[3px] w-[3px] rounded-full bg-white opacity-70" />
-          <span className="block h-[3px] w-[3px] rounded-full bg-white opacity-70" />
-          <span className="block h-[3px] w-[3px] rounded-full bg-white opacity-70" />
-        </span>
-      </div>
     </div>
   );
 }
