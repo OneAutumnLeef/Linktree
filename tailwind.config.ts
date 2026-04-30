@@ -1,23 +1,16 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: {
-        ink: '#0a0a0a',
-      },
+      colors: { ink: '#0a0a0a' },
       fontFamily: {
-        sans: ['var(--font-grotesk)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
-      letterSpacing: {
-        tightest: '-0.02em',
-        editorial: '0.2em',
-      },
-      transitionTimingFunction: {
-        editorial: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      },
+      letterSpacing: { tightest: '-0.02em', editorial: '0.2em' },
+      transitionTimingFunction: { editorial: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     },
   },
   plugins: [],
