@@ -21,7 +21,7 @@ There is no backend server. The browser talks directly to Supabase.
 ```bash
 npm install
 cp .env.local.example .env.local
-# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 npm run dev   # http://localhost:5173
 ```
 
@@ -53,7 +53,7 @@ GitHub repo settings:
 3. **Settings → Pages → Custom domain = `linktree.derajyojith.dev`** → Save. (Allowed because it's a subdomain — different from the apex claimed by your User Pages repo.)
 4. **Settings → Secrets and variables → Actions → New repository secret**:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 Push to `main`. The workflow ([.github/workflows/main.yml](.github/workflows/main.yml)) runs `npm ci && npm run build` with the secrets injected and deploys `dist/` to Pages. ~2 minutes.
 
