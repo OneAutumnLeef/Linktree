@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #0a0a0a;
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+/* The canonical four white opacities. Use these — never values between. */
+.text-w-100 { color: rgba(255, 255, 255, 1); }
+.text-w-70  { color: rgba(255, 255, 255, 0.70); }
+.text-w-40  { color: rgba(255, 255, 255, 0.40); }
+.text-w-30  { color: rgba(255, 255, 255, 0.30); }
+
+.divider-line {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.pill-featured {
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
+}
+
+.row-press:active {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+@media (hover: hover) {
+  .row-press:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .row-press:hover .row-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.row-arrow {
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hero-exhale {
+  from { transform: scale(1.02); }
+  to { transform: scale(1); }
+}
+
+.hero-exhale {
+  animation: hero-exhale 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Hide horizontal scrollbar on the pill rail. */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Simulated 390x844 mobile viewport when viewing on desktop. */
+@media (min-width: 480px) {
+  body {
+    background: #050505;
+  }
+  .device-frame {
+    width: 390px;
+    min-height: 844px;
+    margin: 24px auto;
+    background: #0a0a0a;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+}
