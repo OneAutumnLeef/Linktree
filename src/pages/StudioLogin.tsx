@@ -37,6 +37,14 @@ export function StudioLogin() {
   return (
     <main className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="w-full max-w-sm">
+        <img
+          src={`${import.meta.env.BASE_URL}Linktree.png`}
+          alt="Linktree"
+          width={32}
+          height={32}
+          className="mb-8 opacity-90"
+          style={{ borderRadius: 6 }}
+        />
         <div
           className="font-mono text-w-40 mb-10"
           style={{ fontSize: 11, letterSpacing: '0.2em' }}

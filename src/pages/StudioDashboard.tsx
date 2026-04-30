@@ -158,7 +158,16 @@ export function StudioDashboard() {
 function Header({ onLogout, email }: { onLogout: () => void; email: string }) {
   return (
     <header className="flex items-center justify-between gap-4">
-      <div className="min-w-0">
+      <div className="min-w-0 flex items-start gap-3">
+        <img
+          src={`${import.meta.env.BASE_URL}Linktree.png`}
+          alt="Linktree"
+          width={28}
+          height={28}
+          className="opacity-90 shrink-0"
+          style={{ borderRadius: 5, marginTop: 2 }}
+        />
+        <div className="min-w-0">
         <div
           className="font-mono text-w-40 uppercase truncate"
           style={{ fontSize: 11, letterSpacing: '0.2em' }}
@@ -171,6 +180,7 @@ function Header({ onLogout, email }: { onLogout: () => void; email: string }) {
         >
           Editorial control
         </h1>
+        </div>
       </div>
       <div className="flex items-center gap-3 shrink-0">
         <a
