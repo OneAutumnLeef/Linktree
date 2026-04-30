@@ -38,7 +38,21 @@ export async function fetchProfile(): Promise<ProfileData> {
 }
 
 export async function saveProfile(profile: ProfileData): Promise<ProfileData> {
-  const payload = { ...profile, id: PROFILE_ID };
+  // Pick only writable columns; never include auto-managed `updated_at`
+  // (PostgREST treats a mixed-key payload as explicit NULL for missing keys).
+  const payload = {
+    id: PROFILE_ID,
+    name: profile.name,
+    role: profile.role,
+    hero_image: profile.hero_image,
+    location_tag: profile.location_tag,
+    socials: profile.socials,
+    footer_left: profile.footer_left,
+    footer_center: profile.footer_center,
+    footer_right: profile.footer_right,
+    ga_id: profile.ga_id,
+    layout: profile.layout,
+  };
   const { data, error } = await supabase
     .from('profile')
     .upsert(payload, { onConflict: 'id' })
@@ -64,7 +78,17 @@ export async function saveLinks(items: LinkItem[]): Promise<LinkItem[]> {
   const { error: delError } = await supabase.from('links').delete().neq('id', '__none__');
   if (delError) throw delError;
   if (items.length === 0) return [];
-  const normalized = items.map((l, i) => ({ ...l, position: i }));
+  // Pick only writable columns. Crucially, omit `created_at` — when mixed-key
+  // rows include it on some and not others, PostgREST sends explicit NULL for
+  // the missing ones and trips the not-null constraint.
+  const normalized = items.map((l, i) => ({
+    id: l.id,
+    title: l.title,
+    url: l.url,
+    enabled: l.enabled,
+    featured: l.featured,
+    position: i,
+  }));
   const { data, error } = await supabase.from('links').insert(normalized).select();
   if (error) throw error;
   return (data as LinkItem[]) ?? [];
