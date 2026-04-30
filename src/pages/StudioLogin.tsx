@@ -38,7 +38,7 @@ export function StudioLogin() {
     <main className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="w-full max-w-sm">
         <img
-          src="https://images.prismic.io/derajportfolio/afOarcBOoF08xhEF_Linktree.png?auto=format&w=64"
+          src="https://images.prismic.io/derajportfolio/afOa_sBOoF08xhEI_linktree.png?auto=format,compress&w=64"
           alt="Linktree"
           width={32}
           height={32}

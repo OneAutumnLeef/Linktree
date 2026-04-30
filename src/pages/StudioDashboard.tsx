@@ -160,7 +160,7 @@ function Header({ onLogout, email }: { onLogout: () => void; email: string }) {
     <header className="flex items-center justify-between gap-4">
       <div className="min-w-0 flex items-start gap-3">
         <img
-          src="https://images.prismic.io/derajportfolio/afOarcBOoF08xhEF_Linktree.png?auto=format&w=56"
+          src="https://images.prismic.io/derajportfolio/afOa_sBOoF08xhEI_linktree.png?auto=format,compress&w=56"
           alt="Linktree"
           width={28}
           height={28}
