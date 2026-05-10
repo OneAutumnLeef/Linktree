@@ -8,7 +8,7 @@ const FALLBACK_PROFILE: ProfileData = {
   name: 'Your Name',
   role: 'Designer · Engineer · Wanderer',
   hero_image:
-    'https://images.prismic.io/derajportfolio/afNzKcBOoF08xguR_IMG_4074.HEIC?auto=format,compress',
+    'https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=1200&q=80',
   location_tag: 'CHENNAI — 22:47',
   socials: [
     { id: 's1', kind: 'instagram', url: 'https://instagram.com/' },

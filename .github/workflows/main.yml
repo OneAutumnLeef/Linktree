@@ -28,6 +28,13 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_LOGO_URL: ${{ secrets.VITE_LOGO_URL }}
+          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
+      - name: Write CNAME for custom domain
+        if: ${{ env.DOMAIN != '' }}
+        run: echo "$DOMAIN" > dist/CNAME
+        env:
+          DOMAIN: ${{ secrets.CUSTOM_DOMAIN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

@@ -1,72 +1,110 @@
 # Editorial Linktree
 
 Photo-first, deeply restrained personal links page. Single-screen mobile (390×844),
-hidden admin studio at `/studio`, Google sign-in via Supabase Auth, click tracking
-in Postgres + GA4. Deploys to GitHub Pages at `linktree.derajyojith.dev`.
+hidden admin studio, Google sign-in via Supabase Auth, click tracking in Postgres + GA4.
+Built as a static SPA — no backend server, deploys anywhere static (GitHub Pages, Vercel,
+Cloudflare Pages, S3, etc.).
 
-Stack: Vite · React · TypeScript · Tailwind · React Router · Supabase (Postgres + Auth + Storage).
+**Stack:** Vite · React · TypeScript · Tailwind · React Router · Supabase (Postgres + Auth + Storage)
+
+## Why this exists
+
+Most link-in-bio pages are loud. This one assumes the photograph does most of the work
+and everything else stays whisper-quiet. Four white opacities (100/70/40/30), a single
+grotesk and a single mono, no gradients or glow, all motion on the same 400 ms easing.
+The hero exhales into place on load and never fights for attention again.
 
 ## Architecture
 
-- **Static SPA** built by Vite, served by GitHub Pages from a CNAME-mapped subdomain.
-- **Supabase Postgres** holds three tables: `profile` (single row), `links`, `clicks`.
-- **Supabase Auth (Google)** handles sign-in. Admin allowlist is the `admin_emails` table; the SQL function `is_admin()` checks the JWT email against it.
-- **Row-Level Security** lets the public read profile/links and insert clicks; only admins can write.
-- **Supabase Storage** holds uploaded hero images in a public `hero` bucket.
+- Static SPA. Browser talks directly to Supabase, no API server in between.
+- Postgres tables: `profile` (single row), `links`, `clicks`, `admin_emails`.
+- Row-Level Security: public reads `profile` and `links`, anyone can insert into `clicks`,
+  only signed-in admins can write. Admin check is a SQL function `is_admin()` that
+  matches the JWT email against the `admin_emails` allowlist.
+- Supabase Auth (Google OAuth) for the studio.
+- Supabase Storage for uploaded hero images.
 
-There is no backend server. The browser talks directly to Supabase.
+## Quick start
 
-## Local setup
+### 1. Clone and install
 
 ```bash
+git clone <this-repo>
+cd <this-repo>
 npm install
-cp .env.local.example .env.local
-# Fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
-npm run dev   # http://localhost:5173
 ```
 
-## Supabase setup (one-time)
+### 2. Set up Supabase
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. **SQL Editor → New query** → paste the contents of [`supabase/schema.sql`](supabase/schema.sql) → Run. This creates tables, RLS policies, the storage bucket, and seeds the admin allowlist with `deraj7msd@gmail.com` (edit the SQL if you want different/more emails).
-3. **Authentication → Providers → Google** → toggle on. Copy the callback URL it shows (e.g. `https://<ref>.supabase.co/auth/v1/callback`).
-4. **Google Cloud Console → APIs & Services → Credentials** → either create a new OAuth client or edit the existing one:
-   - Authorized redirect URIs: paste the Supabase callback from step 3
-   - Authorized JavaScript origins: `https://linktree.derajyojith.dev`, `http://localhost:5173`
-5. Back in Supabase **Authentication → Providers → Google** → paste the Client ID + Secret → Save.
-6. **Authentication → URL Configuration**:
-   - Site URL: `https://linktree.derajyojith.dev`
-   - Additional redirect URLs: `https://linktree.derajyojith.dev/studio/dashboard, http://localhost:5173/studio/dashboard`
+Create a project at [supabase.com](https://supabase.com), then:
 
-## Deploy to GitHub Pages (subdomain)
+1. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**.
+   This creates the tables, RLS policies, the `hero` storage bucket, and seeds initial data.
+2. **Edit `admin_emails`**: `supabase/schema.sql` ships with a placeholder admin email.
+   Either edit the placeholder before running, or run this in the SQL Editor:
+   ```sql
+   delete from public.admin_emails;
+   insert into public.admin_emails (email) values ('your-email@example.com');
+   ```
+3. **Authentication → Providers → Google** → toggle on. Note the callback URL.
+4. In **Google Cloud Console → Credentials**, create an OAuth 2.0 Web client. Add the
+   Supabase callback under Authorized redirect URIs and your prod + localhost origins
+   under Authorized JavaScript origins.
+5. Paste the Google Client ID + Secret back into Supabase.
+6. **Authentication → URL Configuration**: set Site URL to your production URL and add
+   the same plus `http://localhost:5173/**` under Additional Redirect URLs.
 
-DNS (one-time per host account — already done for the `derajyojith.dev` apex; this is the per-subdomain step):
+### 3. Local dev
 
-1. In your DNS provider, add a CNAME record:
-   - Name: `linktree`
-   - Value: `oneautumnleef.github.io`
-   - TTL: 300
+Copy `.env.local.example` to `.env.local` and fill in:
 
-GitHub repo settings:
+```
+VITE_SUPABASE_URL=https://<your-project>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxx
+VITE_LOGO_URL=https://example.com/logo.png      # optional, for favicon + OG image
+VITE_SITE_URL=https://your-domain.example.com   # optional, used in og:url
+```
 
-2. **Settings → Pages → Source = "GitHub Actions"**.
-3. **Settings → Pages → Custom domain = `linktree.derajyojith.dev`** → Save. (Allowed because it's a subdomain — different from the apex claimed by your User Pages repo.)
-4. **Settings → Secrets and variables → Actions → New repository secret**:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+Then:
 
-Push to `main`. The workflow ([.github/workflows/main.yml](.github/workflows/main.yml)) runs `npm ci && npm run build` with the secrets injected and deploys `dist/` to Pages. ~2 minutes.
+```bash
+npm run dev
+```
 
-The `public/CNAME` file ensures the deployed artifact carries the custom domain.
+Open http://localhost:5173 for the public page, http://localhost:5173/studio to sign in.
 
-## Studio capabilities
+### 4. Deploy
 
-`/studio/dashboard` (Google sign-in required, email allowlisted):
+This repo includes a [GitHub Actions workflow](.github/workflows/main.yml) that builds and
+publishes to GitHub Pages on every push to `main`. Other static hosts (Vercel, Netlify,
+Cloudflare Pages) work too — `npm run build` outputs a static `dist/` directory.
 
-- **Profile** — name, role, location tag, hero image (URL or upload to Supabase Storage), socials, footer line.
+For GitHub Pages with a custom domain:
+
+1. **Repo → Settings → Pages → Source = "GitHub Actions"**.
+2. **Repo → Settings → Pages → Custom domain** → enter your domain. (For a sub-path on a
+   user-pages repo, see the Vite `base` setting in `vite.config.ts`.)
+3. **Repo → Settings → Secrets and variables → Actions** → add:
+   - `VITE_SUPABASE_URL` (required)
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (required)
+   - `VITE_LOGO_URL` (optional, for favicon + share preview)
+   - `VITE_SITE_URL` (optional, used in og:url)
+   - `CUSTOM_DOMAIN` (only if using a custom domain — value is the bare hostname,
+     e.g. `links.example.com`, no scheme. The workflow writes this to `dist/CNAME`
+     so GitHub Pages routes the domain correctly. No CNAME file is committed.)
+4. Push.
+
+## Studio
+
+`/studio` (sign in) → `/studio/dashboard` (admin):
+
+- **Profile** — name, role, location tag, hero image (URL or upload to Supabase Storage),
+  social glyphs, footer line.
 - **Links** — title, URL, enabled/featured toggles, reorder, add/remove.
 - **Analytics** — totals (all / 30d / 7d) + per-link counts from the `clicks` table.
-- **Settings** — vertical-list vs horizontal-pills layout; GA4 measurement ID.
+- **Settings** — vertical-list vs. horizontal-pills layout; GA4 measurement ID.
+
+The studio is unlinked from the public page. To get in, type the URL.
 
 ## Adding more admins
 
@@ -76,11 +114,31 @@ insert into public.admin_emails (email) values ('partner@example.com');
 
 Run in Supabase SQL Editor. Effective immediately, no redeploy.
 
-## Design contract
+## Customizing the look
 
-- White comes in exactly four opacities: 100%, 70%, 40%, 30%.
-- Background `#0a0a0a`, never pure black.
-- Two typefaces: Inter (grotesk) for everything readable, JetBrains Mono for metadata.
-- Animations: 400 ms with `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Hero: 1.02 → 1 scale over 1200 ms on load.
-- No glass, no gradients (except the 120 px hero fade), no glow.
+The design contract lives in [`src/index.css`](src/index.css) and the components under
+[`src/components/`](src/components/):
+
+- White comes in exactly four opacities: 100%, 70%, 40%, 30%. Don't use values between.
+- Background is `#0a0a0a`, never pure black.
+- Two typefaces only: Inter (grotesk) for everything readable, JetBrains Mono for metadata.
+- All animations: 400 ms with `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Hero image scales 1.02 → 1 over 1200 ms on load.
+- The single decorative flourish is the 1×24 px notebook margin mark beside the name.
+
+If something starts asking for attention, remove it.
+
+## Tech notes
+
+- **Time displayed in the hero** is Asia/Kolkata by default. Change the `TIMEZONE`
+  constant in [`src/components/Hero.tsx`](src/components/Hero.tsx) to your zone.
+- **Layout switch** (vertical list vs. horizontal pills) is admin-controlled in
+  Studio → Settings, persisted to the `profile.layout` column.
+- **Click tracking** is dual-layer: every link click inserts a row into `clicks` *and*
+  fires a `link_click` event via GA4 (if `ga_id` is set). Studio analytics reads the
+  Postgres table; GA gives you the broader funnel view if you want it.
+
+## License
+
+MIT. Use it, fork it, replace the copy, change everything. Just don't pretend the
+photograph isn't doing the work.

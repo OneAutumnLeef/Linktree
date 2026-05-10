@@ -159,14 +159,18 @@ function Header({ onLogout, email }: { onLogout: () => void; email: string }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="min-w-0 flex items-start gap-3">
-        <img
-          src="https://images.prismic.io/derajportfolio/afOcTMBOoF08xhEi_linktree.png?auto=format,compress&w=56"
-          alt="Linktree"
-          width={28}
-          height={28}
-          className="opacity-90 shrink-0"
-          style={{ borderRadius: 5, marginTop: 2 }}
-        />
+        {import.meta.env.VITE_LOGO_URL ? (
+          <img
+            src={`${import.meta.env.VITE_LOGO_URL}${
+              import.meta.env.VITE_LOGO_URL.includes('?') ? '&' : '?'
+            }w=56`}
+            alt="Logo"
+            width={28}
+            height={28}
+            className="opacity-90 shrink-0"
+            style={{ borderRadius: 5, marginTop: 2 }}
+          />
+        ) : null}
         <div className="min-w-0">
         <div
           className="font-mono text-w-40 uppercase truncate"

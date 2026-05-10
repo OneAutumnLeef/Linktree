@@ -9,7 +9,10 @@ create table if not exists public.admin_emails (
   added_at timestamptz default now()
 );
 
-insert into public.admin_emails (email) values ('deraj7msd@gmail.com')
+-- ⚠️ Edit this email before running, or update it later via:
+--      delete from public.admin_emails;
+--      insert into public.admin_emails (email) values ('your-email@example.com');
+insert into public.admin_emails (email) values ('your-email@example.com')
   on conflict do nothing;
 
 create or replace function public.is_admin()
@@ -49,7 +52,7 @@ values (
   'main',
   'Your Name',
   'Designer · Engineer · Wanderer',
-  'https://images.prismic.io/derajportfolio/afNzKcBOoF08xguR_IMG_4074.HEIC?auto=format,compress',
+  'https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=1200&q=80',
   'CHENNAI — 22:47',
   '[
     {"id":"s1","kind":"instagram","url":"https://instagram.com/"},

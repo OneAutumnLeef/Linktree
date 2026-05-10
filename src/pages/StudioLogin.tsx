@@ -37,14 +37,18 @@ export function StudioLogin() {
   return (
     <main className="flex min-h-[100dvh] items-center justify-center px-6">
       <div className="w-full max-w-sm">
-        <img
-          src="https://images.prismic.io/derajportfolio/afOcTMBOoF08xhEi_linktree.png?auto=format,compress&w=64"
-          alt="Linktree"
-          width={32}
-          height={32}
-          className="mb-8 opacity-90"
-          style={{ borderRadius: 6 }}
-        />
+        {import.meta.env.VITE_LOGO_URL ? (
+          <img
+            src={`${import.meta.env.VITE_LOGO_URL}${
+              import.meta.env.VITE_LOGO_URL.includes('?') ? '&' : '?'
+            }w=64`}
+            alt="Logo"
+            width={32}
+            height={32}
+            className="mb-8 opacity-90"
+            style={{ borderRadius: 6 }}
+          />
+        ) : null}
         <div
           className="font-mono text-w-40 mb-10"
           style={{ fontSize: 11, letterSpacing: '0.2em' }}
