@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "linktree": {
+      "profile": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'you@example.com'",
+        ".validate": "newData.hasChildren(['name', 'hero_image', 'layout'])",
+        "hero_image": { ".validate": "newData.isString() && newData.val().length <= 800000" },
+        "layout": { ".validate": "newData.val() == 'list' || newData.val() == 'pills'" }
+      },
+      "links": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'you@example.com'"
+      },
+      "clicks": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'you@example.com'",
+        ".indexOn": ["ts"],
+        "$click": {
+          ".write": "!data.exists()",
+          ".validate": "newData.hasChildren(['link_id', 'ts'])",
+          "link_id": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "ts": { ".validate": "newData.val() == now" },
+          "ua": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "ref": { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

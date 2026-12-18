@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
+  copyFromOldDatabase,
   fetchAnalytics,
   fetchLinks,
   fetchProfile,
@@ -36,6 +37,11 @@ export function StudioDashboard() {
     let cancelled = false;
     (async () => {
       try {
+        try {
+          await copyFromOldDatabase();
+        } catch (e) {
+          console.warn('Copy from the old database failed', e);
+        }
         const [p, l] = await Promise.all([fetchProfile(), fetchLinks()]);
         if (cancelled) return;
         setProfile(p);
@@ -392,9 +398,13 @@ function ProfileEditor({
 
           <TextField
             label="Image URL (or upload below)"
-            value={profile.hero_image}
+            value={profile.hero_image.startsWith('data:') ? '' : profile.hero_image}
             onChange={(v) => onChange({ ...profile, hero_image: v })}
-            placeholder="https://… or supabase storage URL"
+            placeholder={
+              profile.hero_image.startsWith('data:')
+                ? 'Uploaded photo in use. Paste a URL to replace it.'
+                : 'https://…'
+            }
           />
 
           <div className="flex items-center gap-4 flex-wrap">

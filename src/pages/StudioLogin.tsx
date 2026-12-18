@@ -26,10 +26,13 @@ export function StudioLogin() {
     setSigningIn(true);
     setError(null);
     try {
-      const target = `${window.location.origin}${import.meta.env.BASE_URL}studio/dashboard`;
-      await signInWithGoogle(target);
+      await signInWithGoogle();
     } catch (e) {
-      setError((e as Error).message);
+      const code = (e as { code?: string }).code ?? '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setError((e as Error).message);
+      }
+    } finally {
       setSigningIn(false);
     }
   }
@@ -78,7 +81,7 @@ export function StudioLogin() {
             }}
           >
             <GoogleMark />
-            <span>{signingIn ? 'Redirecting…' : 'Continue with Google'}</span>
+            <span>{signingIn ? 'Signing in…' : 'Continue with Google'}</span>
           </button>
         </div>
 

@@ -1,17 +1,33 @@
 import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import {
+  GoogleAuthProvider,
+  getAuth,
+  browserLocalPersistence,
+  onAuthStateChanged,
+  setPersistence,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
+import { get, limitToLast, query, ref } from 'firebase/database';
+import { ROOT, app, db } from './firebase';
 
-export async function signInWithGoogle(redirectTo: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo },
-  });
-  if (error) throw error;
+// Only the studio pages import this file, so the public page never loads sign-in code.
+const auth = app ? getAuth(app) : null;
+
+export interface Session {
+  user: { email: string | null };
+}
+
+export async function signInWithGoogle(): Promise<void> {
+  if (!auth) throw new Error('Sign-in is not configured.');
+  await setPersistence(auth, browserLocalPersistence);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  await signInWithPopup(auth, provider);
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  if (auth) await firebaseSignOut(auth);
 }
 
 export function useSession() {
@@ -19,24 +35,29 @@ export function useSession() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session ?? null);
+    if (!auth) {
+      setLoaded(true);
+      return;
+    }
+    return onAuthStateChanged(auth, (user) => {
+      setSession(user ? { user: { email: user.email } } : null);
       setLoaded(true);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
-      setSession(s);
-    });
-    return () => sub.subscription.unsubscribe();
   }, []);
 
   return { session, loaded };
 }
 
+/**
+ * The database rules let only the admin read click data, so a successful read
+ * is the admin check. The allowlisted email lives in the rules, not in the app.
+ */
 export async function isAdmin(): Promise<boolean> {
-  const { data, error } = await supabase.rpc('is_admin');
-  if (error) {
-    console.error('is_admin rpc error', error);
+  if (!db || !auth?.currentUser) return false;
+  try {
+    await get(query(ref(db, `${ROOT}/clicks`), limitToLast(1)));
+    return true;
+  } catch {
     return false;
   }
-  return Boolean(data);
 }
